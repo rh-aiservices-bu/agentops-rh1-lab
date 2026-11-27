@@ -25,7 +25,15 @@
 
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
 
-ARG OPENSHELL_VERSION=v0.0.88
+# Keep in step with the vendored gateway chart in the workshop repo
+# (tenant-openshell/Chart.yaml -> helm-chart 0.0.116). The CLI and gateway talk
+# a versioned protocol; a mismatched pair is the kind of fault that shows up as
+# an odd error in module 2 rather than as a version complaint.
+#
+# v0.0.88 -> v0.0.116 alongside the chart bump for SPIFFE-backed provider token
+# grants. Release asset confirmed present before bumping:
+#   curl -sIL https://github.com/NVIDIA/OpenShell/releases/download/v0.0.116/openshell-x86_64-unknown-linux-musl.tar.gz
+ARG OPENSHELL_VERSION=v0.0.116
 
 LABEL name="openshell-cli" \
       summary="OpenShell CLI ${OPENSHELL_VERSION} with an ssh client, for the AgentOps lab"

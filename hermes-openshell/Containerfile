@@ -22,6 +22,28 @@
 #   openshell sandbox upload hermie /hermes /sandbox
 #   openshell sandbox exec --name hermie -- start-hermes
 
+# Deliberately :latest, NOT a digest.
+#
+# This was digest-pinned on 2026-11-23 and the pin broke the build on
+# 2026-11-26: `latest` had been re-pushed, quay garbage-collected the old
+# manifest, and `podman build` failed with "manifest unknown" naming only a
+# digest. Pinning normally buys reproducibility, but this is a personal
+# upstream repo carrying a single floating tag, so a pin there buys a build
+# that stops working instead -- the old manifest does not survive the next
+# push. Re-pin only if the base ever gains retained, immutable tags.
+#
+# The non-reproducibility this was meant to fix is handled where it actually
+# bites, on the fork clone below.
+#
+# This image used to pull an unpinned base and shallow-clone a fork with no
+# ref, which made a rebuild non-reproducible -- the workshop repo's
+# tenant-platform values say so explicitly. On 2026-11-23 that bill arrived:
+# two builds 22 minutes apart produced different api_server.py (207111 vs
+# 207752 bytes), one with the skip_auth patch and one without. The build
+# without it shipped a Hermes that rejected the OpenShell relay's
+# unauthenticated loopback call, so the console could not reach the agent at
+# all, and nothing in the symptom named an image.
+#
 FROM quay.io/hmoghani/openshell-base:latest
 
 LABEL name="hermes" \
